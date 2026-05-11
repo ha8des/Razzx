@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAZZXX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Space+Mono:wght@400;700&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080a0c;
+      --surface: #0e1217;
+      --green: #00ff88;
+      --gold: #ffd700;
+      --orange: #ff6a00;
+      --red: #ff2244;
+      --white: #f0f4f8;
+      --muted: #6b7a8d;
+      --border: rgba(0,255,136,0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Space Mono', monospace;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.5;
+    }
+
+    /* GRID BG */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 700px;
+      height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,255,136,0.08) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .hero-glow2 {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,106,0,0.06) 0%, transparent 70%);
+      top: 30%;
+      right: 10%;
+      pointer-events: none;
+      animation: pulse 4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+
+    .badge {
+      display: inline-block;
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      padding: 0.4rem 1.2rem;
+      margin-bottom: 2rem;
+      text-transform: uppercase;
+      animation: fadeDown 0.6s ease both;
+      position: relative;
+    }
+
+    .badge::before, .badge::after {
+      content: '//';
+      margin: 0 0.5rem;
+      opacity: 0.5;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(6rem, 20vw, 14rem);
+      line-height: 0.85;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 0%, var(--green) 40%, var(--gold) 80%, var(--orange) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: fadeDown 0.7s 0.1s ease both;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-sub {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(0.75rem, 2vw, 1rem);
+      color: var(--muted);
+      max-width: 580px;
+      line-height: 1.8;
+      margin: 1.5rem auto 2.5rem;
+      animation: fadeDown 0.8s 0.2s ease both;
+    }
+
+    .hero-sub span {
+      color: var(--green);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeDown 0.9s 0.3s ease both;
+    }
+
+    .btn {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.1rem;
+      letter-spacing: 0.1em;
+      padding: 0.85rem 2.4rem;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s, box-shadow 0.15s;
+      position: relative;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #000;
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(0,255,136,0.5);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--green);
+      border: 1px solid var(--green);
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    }
+
+    .btn-outline:hover {
+      background: rgba(0,255,136,0.08);
+      transform: translateY(-2px);
+    }
+
+    /* LOGO CIRCLE */
+    .logo-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin: 3rem auto 0;
+      animation: fadeDown 1s 0.4s ease both;
+    }
+
+    .logo-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(0,255,136,0.3);
+      animation: spin 12s linear infinite;
+    }
+
+    .logo-ring::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      transform: translateX(-50%);
+    }
+
+    .logo-inner {
+      position: absolute;
+      inset: 16px;
+      border-radius: 50%;
+      background: radial-gradient(135deg, #1a2a1a 0%, #0a0f0a 100%);
+      border: 1px solid rgba(0,255,136,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .logo-text-mark {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 3.5rem;
+      background: linear-gradient(135deg, var(--green), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ===== MARQUEE ===== */
+    .ticker {
+      background: var(--green);
+      padding: 0.6rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+      z-index: 10;
+    }
+
+    .ticker-track {
+      display: inline-block;
+      animation: marquee 18s linear infinite;
+    }
+
+    .ticker-track span {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1rem;
+      letter-spacing: 0.15em;
+      color: #000;
+      padding: 0 2rem;
+    }
+
+    .ticker-track span.dot {
+      color: rgba(0,0,0,0.4);
+      padding: 0;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ===== SECTIONS ===== */
+    section {
+      position: relative;
+      z-index: 1;
+      padding: 5rem 2rem;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: var(--green);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      letter-spacing: 0.05em;
+      line-height: 1;
+      margin-bottom: 3rem;
+    }
+
+    /* CARDS */
+    .cards {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      position: relative;
+      transition: border-color 0.2s, transform 0.2s;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    }
+
+    .card:hover {
+      border-color: rgba(0,255,136,0.5);
+      transform: translateY(-4px);
+    }
+
+    .card-icon {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .card h3 {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.6rem;
+      letter-spacing: 0.08em;
+      color: var(--green);
+      margin-bottom: 0.75rem;
+    }
+
+    .card p {
+      font-size: 0.82rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+
+    /* QUOTE */
+    .quote-section {
+      text-align: center;
+      background: linear-gradient(180deg, transparent 0%, rgba(0,255,136,0.03) 50%, transparent 100%);
+    }
+
+    .quote-box {
+      max-width: 700px;
+      margin: 0 auto;
+      border: 1px solid var(--border);
+      padding: 3rem 2rem;
+      position: relative;
+      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+    }
+
+    .quote-box::before {
+      content: '"';
+      position: absolute;
+      top: -1.5rem;
+      left: 2rem;
+      font-family: 'Bebas Neue', cursive;
+      font-size: 6rem;
+      color: var(--green);
+      opacity: 0.2;
+      line-height: 1;
+    }
+
+    .quote-text {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      letter-spacing: 0.05em;
+      line-height: 1.2;
+      background: linear-gradient(90deg, var(--white), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.5rem;
+    }
+
+    .quote-attr {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* LORE */
+    .lore-section {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .lore-text {
+      font-size: 0.88rem;
+      line-height: 2;
+      color: #8a9bb0;
+      border-left: 3px solid var(--green);
+      padding-left: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .lore-text strong {
+      color: var(--white);
+    }
+
+    /* TAGS */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 2rem;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid rgba(0,255,136,0.25);
+      color: var(--green);
+      text-transform: uppercase;
+      background: rgba(0,255,136,0.04);
+    }
+
+    /* JOIN */
+    .join-section {
+      text-align: center;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .join-section .section-title {
+      margin-bottom: 1rem;
+    }
+
+    .join-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      max-width: 450px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.8;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      position: relative;
+      z-index: 1;
+    }
+
+    footer span {
+      color: var(--green);
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* SCANLINES */
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+      );
+      pointer-events: none;
+    }
+
+    /* MOBILE */
+    @media (max-width: 600px) {
+      .btn { font-size: 0.9rem; padding: 0.7rem 1.6rem; }
+      .cards { grid-template-columns: 1fr; }
+      .logo-wrap { width: 160px; height: 160px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <div class="badge">Degen Mode Activated</div>
+
+  <h1 class="hero-title">RAZZXX</h1>
+
+  <p class="hero-sub">
+    A chaotic memecoin born from <span>VIP alpha calls</span>, degen conviction, terminal energy, and the relentless pursuit of the next 100x.
+  </p>
+
+  <div class="logo-wrap">
+    <div class="logo-ring"></div>
+    <div class="logo-inner">
+      <span class="logo-text-mark">RZX</span>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span>RAZZXX</span><span class="dot">✦</span>
+    <span>VIP CALLS ONLY</span><span class="dot">✦</span>
+    <span>100X OR NOTHING</span><span class="dot">✦</span>
+    <span>DEGEN MODE</span><span class="dot">✦</span>
+    <span>MEMES ARE POWER</span><span class="dot">✦</span>
+    <span>BUY THE DIP</span><span class="dot">✦</span>
+    <span>ALPHA IS SCARCE</span><span class="dot">✦</span>
+    <span>RAZZXX</span><span class="dot">✦</span>
+    <span>VIP CALLS ONLY</span><span class="dot">✦</span>
+    <span>100X OR NOTHING</span><span class="dot">✦</span>
+    <span>DEGEN MODE</span><span class="dot">✦</span>
+    <span>MEMES ARE POWER</span><span class="dot">✦</span>
+    <span>BUY THE DIP</span><span class="dot">✦</span>
+    <span>ALPHA IS SCARCE</span><span class="dot">✦</span>
+  </div>
+</div>
+
+<!-- THE MEME PROJECT -->
+<section>
+  <div class="fade-in" style="text-align:center; margin-bottom:3rem;">
+    <div class="section-label">The Meme Project</div>
+    <h2 class="section-title">What Is RAZZXX?</h2>
+  </div>
+  <div class="cards fade-in">
+    <div class="card">
+      <span class="card-icon">🔥</span>
+      <h3>Degen Energy</h3>
+      <p>RAZZXX is a crypto-native character for the hunters, callers, and diamond-hands degens living on charts, alpha chats, and pure adrenaline.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">⚡</span>
+      <h3>VIP Alpha Cult</h3>
+      <p>Memecoins are the new treasure. Every entry is magic. Every call is a crusade. RAZZXX only moves when the setup is undeniable.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">💀</span>
+      <h3>Market Satire</h3>
+      <p>Dark humor for the on-chain era: rugs, pumps, moonshots, exit liquidity, and infinite "this is the one" postings — RAZZXX memes it all.</p>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<section class="quote-section fade-in">
+  <div class="quote-box">
+    <p class="quote-text">"Alpha is power. And I am the source."</p>
+    <p class="quote-attr">— RAZZXX, every call</p>
+  </div>
+</section>
+
+<!-- LORE -->
+<section style="padding-top: 4rem;">
+  <div class="lore-section fade-in">
+    <div class="section-label">The Lore</div>
+    <h2 class="section-title">The RAZZXX<br/>Universe</h2>
+    <p class="lore-text">
+      RAZZXX lives inside a <strong>private VIP war room</strong>, scanning charts above a neon-lit blockchain ocean at midnight. He posts calls before the masses wake up, memes after the pump, and never explains the thesis twice.
+    </p>
+    <p class="lore-text">
+      This project blends <strong>degen culture, memecoin mythology, crypto-native humor</strong>, and internet chaos into one iconic identity. Every token is a story. Every meme is lore. Every call is a signal.
+    </p>
+    <div class="tags">
+      <span class="tag">Memecoin</span>
+      <span class="tag">Solana</span>
+      <span class="tag">VIP Alpha</span>
+      <span class="tag">Degen Culture</span>
+      <span class="tag">On-Chain</span>
+      <span class="tag">100x or bust</span>
+      <span class="tag">RAZZXX</span>
+    </div>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section class="join-section fade-in">
+  <div class="section-label">Join The Movement</div>
+  <h2 class="section-title">Enter Degen Mode</h2>
+  <p class="join-desc">Post the memes. Stack the bags. Follow the calls. The next 100x is already loading.</p>
+  <div class="btn-row">
+    <a href="https://www.instagram.com/razzxx100_" class="btn btn-primary" target="_blank">Follow on Instagram</a>
+    <a href="https://discord.gg/TyW6mwKXM" class="btn btn-outline" target="_blank">Join Community</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 <span>RAZZXX</span>. Meme responsibly. Not financial advice. DYOR. Not affiliated with any real company or person.</p>
+</footer>
+
+<script>
+  // Scroll fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Glitch effect on title hover
+  const title = document.querySelector('.hero-title');
+  title.addEventListener('mouseover', () => {
+    title.style.animation = 'none';
+    title.style.letterSpacing = '-0.04em';
+    setTimeout(() => { title.style.letterSpacing = '-0.02em'; }, 80);
+    setTimeout(() => { title.style.letterSpacing = '0.02em'; }, 140);
+    setTimeout(() => { title.style.letterSpacing = '-0.02em'; }, 180);
+  });
+</script>
+</body>
+</html>
